@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.env
+data/index*.json
+eval/.cache/
+venv/
+.venv/
+*.log
+data/models/
+runtime/
+Assessment _ C2 Level.docx
+sample_docs-*/
+test_questions_all.md

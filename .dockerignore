@@ -1,0 +1,11 @@
+node_modules
+dist
+.git
+.env
+runtime
+eval/.cache
+venv
+.venv
+sample_docs-*
+*.docx
+test_questions_all.md
