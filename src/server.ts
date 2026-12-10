@@ -1,6 +1,7 @@
 import { askAgent, buildGraph } from "./agent/graph.js";
 import { createApiApp } from "./api.js";
 import { config } from "./config.js";
+import { mountDemo } from "./demo/demoRoutes.js";
 import { KeyStore } from "./security/keys.js";
 import { KnowledgeService } from "./service.js";
 
@@ -12,7 +13,10 @@ const service = new KnowledgeService();
 const keys = new KeyStore(config.KEYS_PATH);
 const graph = buildGraph(service);
 
-createApiApp(service, keys, (principal, question) => askAgent(graph, principal, question)).listen(
-  config.API_PORT,
-  () => console.log(`API listening on :${config.API_PORT} (POST /ask)`),
-);
+const app = createApiApp(service, keys, (principal, question) => askAgent(graph, principal, question));
+if (config.DEMO_UI === "1") {
+  mountDemo(app);
+  console.warn("DEMO_UI=1: demo chat page enabled at / (demo keys are usable through it; for demos only).");
+}
+
+app.listen(config.API_PORT, () => console.log(`API listening on :${config.API_PORT} (POST /ask)`));

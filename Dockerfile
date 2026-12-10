@@ -16,6 +16,7 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
 COPY --from=build /app/dist ./dist
 COPY data/docs ./data/docs
+COPY public ./public
 # Bake the models and the search index into the image so containers start offline.
 RUN node dist/scripts/warmModels.js && node dist/src/ingest/buildIndex.js
 RUN mkdir -p /app/runtime && chown -R node:node /app/runtime /app/data

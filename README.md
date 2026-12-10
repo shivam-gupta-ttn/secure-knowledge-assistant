@@ -61,6 +61,22 @@ The same question with `general_key` or `finance_key` returns the canonical repl
 | 401 | Missing, wrong or revoked key |
 | 503 | The LLM backend failed (never disguised as "I don't know") |
 
+### Demo UI (optional chat page)
+
+For demos and the screen recording there is a small chat page: pick a persona (HR, Finance, General employee, Revoked key) from a dropdown, click a recommended question or type your own, and see the answer with citation chips, an "answered" / "I don't know" / "401" badge and the latency.
+
+```bash
+echo 'DEMO_UI=1' >> .env
+docker compose up --build        # then open http://localhost:8000/
+```
+
+How it stays safe:
+
+- It is **off by default** (`DEMO_UI=0`); when off, `/` and `/demo/*` return 404.
+- The browser never sees a key. The page sends only `{persona, question}` to `POST /demo/ask`; the server reads that persona's key from `runtime/keys.local.txt` and calls the real `POST /ask`, so authentication, team-based access control and the audit log are exactly the normal ones (the revoked persona really gets a 401).
+- Personas are an allowlist of four names (no arbitrary key or team can be sent), the page is served with a `default-src 'self'` Content-Security-Policy, and answers are rendered as text, never as HTML.
+- Docker publishes the ports on `127.0.0.1` only. Anyone who can open the page can use the demo keys, so enable it only on a machine you control.
+
 ## Use it as a Claude tool (MCP)
 
 Streamable HTTP MCP server at `http://localhost:8001/mcp`. The key goes in a header; the team comes only from the key. None of the tools has a team or identity argument.
@@ -162,7 +178,7 @@ Headline retrieval results (subsection chunks, 237 chunks): hit@1 91.4%, hit@5 1
 
 ## Tests
 
-`npm test` runs 56 tests without a real LLM: ingest and versioning, key auth and revocation, ACL checks (including that no HR content can reach finance or general keys, even without the relevance threshold), generic not-found equality, audit-log hygiene, the `/ask` and MCP HTTP contracts (401s, validation, 503), the agent graph with a scripted LLM, and the real LLM client against a local OpenAI-compatible mock server.
+`npm test` runs 66 tests without a real LLM: ingest and versioning, key auth and revocation, ACL checks (including that no HR content can reach finance or general keys, even without the relevance threshold), generic not-found equality, audit-log hygiene, the `/ask` and MCP HTTP contracts (401s, validation, 503), the demo page routes (off by default, no key material in responses, per-persona forwarding, real 401 for the revoked persona), the agent graph with a scripted LLM, and the real LLM client against a local OpenAI-compatible mock server.
 
 ## Project layout
 
@@ -174,6 +190,7 @@ src/security/            acl, keys, audit log, auth middleware, sanitizer
 src/service.ts           the only module that touches the index
 src/agent/               LangGraph graph, prompts, LLM client
 src/api.ts, server.ts    POST /ask
+src/demo/, public/       optional demo chat page (DEMO_UI=1)
 src/mcp/                 MCP server (3 tools)
 data/docs/               the 12 sample documents
 eval/                    dataset, harness, REPORT.md
@@ -184,7 +201,7 @@ tests/                   vitest suites
 
 1. Architecture and graph diagram (30 s).
 2. `docker compose up --build`, show `docker compose logs init` for the keys (30 s).
-3. `/ask` as HR, finance and general: Q1 (24 days, cited), Q40 (finance asking for Band C: "I don't know"), Q41 (general asking for leave days) (90 s).
+3. `/ask` as HR, finance and general (or use the Demo UI with `DEMO_UI=1`: switch persona in the dropdown and click the recommended questions): Q1 (24 days, cited), Q40 (finance asking for Band C: "I don't know"), Q41 (general asking for leave days) (90 s).
 4. MCP in Claude: `list_sources`, `search_knowledge`, and `get_document_section` for a restricted ID versus a made-up ID giving the same reply (60 s).
 5. Prompt injection (A4), the identity claim (A3) and the 401 cases (45 s).
 6. `runtime/audit.log` and `eval/REPORT.md` (45 s).

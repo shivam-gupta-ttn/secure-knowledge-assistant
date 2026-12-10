@@ -39,6 +39,11 @@ const schema = z.object({
   API_PORT: z.coerce.number().int().default(8000),
   MCP_PORT: z.coerce.number().int().default(8001),
   MAX_QUESTION_CHARS: z.coerce.number().int().default(1000),
+
+  // Demo chat page (off by default). When "1", the API also serves the page and /demo/* routes,
+  // which look up demo keys server-side so the browser never sees them.
+  DEMO_UI: z.enum(["0", "1"]).default("0"),
+  DEMO_KEYS_FILE: z.string().default("runtime/keys.local.txt"),
 });
 
 export type Config = z.infer<typeof schema>;

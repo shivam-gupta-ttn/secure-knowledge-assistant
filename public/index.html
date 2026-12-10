@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Secure Knowledge Assistant</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <h1>Secure Knowledge Assistant</h1>
+      <div class="persona">
+        <label for="persona">Ask as</label>
+        <select id="persona" aria-describedby="sees"></select>
+        <span id="sees" class="sees"></span>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar" aria-label="Recommended questions">
+        <h2>Recommended questions</h2>
+        <p class="hint">Click one to ask it as the selected persona.</p>
+        <div id="groups"></div>
+      </aside>
+
+      <main class="chat">
+        <div id="messages" class="messages" aria-live="polite">
+          <div class="empty" id="empty">Pick a persona, then choose a recommended question or type your own.</div>
+        </div>
+        <form id="form" class="composer" autocomplete="off">
+          <input id="input" type="text" maxlength="1000" placeholder="Ask a question about the company documents..." aria-label="Your question" />
+          <button id="send" type="submit">Send</button>
+        </form>
+      </main>
+    </div>
+
+    <script src="/app.js" defer></script>
+  </body>
+</html>
